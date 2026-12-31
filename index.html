@@ -30,9 +30,9 @@
   }
   #bgwrap { position: relative; }
   #bgclear {
-    position: absolute; top: -9px; right: -9px;
-    width: 24px; height: 24px; line-height: 22px; text-align: center;
-    padding: 0; font-size: 13px; border-radius: 50%;
+    position: absolute; top: -14px; right: -14px;
+    width: 30px; height: 30px; line-height: 28px; text-align: center;
+    padding: 0; font-size: 15px; border-radius: 50%;
     color: #fff; background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.55);
   }
 </style>
@@ -60,7 +60,7 @@
 
   var T_SHOW_END = 8.5;
   var FINALE_AT = 8.9;
-  var EXPLODE_AT = 12.3;
+  var EXPLODE_AT = 10.8;
   var MAX_PARTS = 3200;
   var FONT_FAM = '"Arial Black", Arial, "Helvetica Neue", sans-serif';
 
@@ -388,14 +388,14 @@
       if (elapsed >= FINALE_AT) {
         phase = 'text';
         textStartAbs = elapsed;
-        addFlash(textCx, textCy, 0.35, 5 * ss);
+        addFlash(textCx, textCy, 0.3, 2.2 * ss);
       }
     } else if (phase === 'text') {
-      if (!sideShot1 && elapsed >= textStartAbs + 1.2) {
+      if (!sideShot1 && elapsed >= textStartAbs + 0.7) {
         sideShot1 = true;
         spawnFirework(W * 0.10, H * 0.28, 1);
       }
-      if (!sideShot2 && elapsed >= textStartAbs + 2.0) {
+      if (!sideShot2 && elapsed >= textStartAbs + 1.4) {
         sideShot2 = true;
         spawnFirework(W * 0.90, H * 0.28, 0);
       }

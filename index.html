@@ -16,11 +16,29 @@
     opacity: 0; transition: opacity 0.6s; letter-spacing: 1px;
   }
   #hint.show { opacity: 1; }
+  #btns {
+    position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 8px; z-index: 5;
+  }
+  #btns button {
+    font: 13px/1 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: rgba(255,255,255,0.85);
+    background: rgba(0,0,0,0.38);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 18px; padding: 9px 14px;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  #bgclear { display: none; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hint"></div>
+<div id="btns">
+  <button id="bgbtn">背景图</button>
+  <button id="bgclear">✕</button>
+</div>
+<input type="file" id="bgfile" accept="image/*" style="display:none">
 <script>
 (function () {
   'use strict';
@@ -459,6 +477,14 @@
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
+    if (bgImg) {
+      var ir = bgImg.width / bgImg.height;
+      var dw, dh;
+      if (W / H > ir) { dw = W; dh = W / ir; } else { dh = H; dw = H * ir; }
+      ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(0, 0, W, H);
+    }
     ctx.lineCap = 'round';
 
     var i, j, t, a;
@@ -565,6 +591,31 @@
     if (t === 3) spawnFirework(x, y, 5);
     else spawnFirework(x, y, t === 0 ? 0 : (t === 1 ? 4 : 1));
   }
+
+  var bgImg = null;
+  var bgBtn = document.getElementById('bgbtn');
+  var bgClear = document.getElementById('bgclear');
+  var bgFile = document.getElementById('bgfile');
+
+  bgBtn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+  bgClear.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+  bgBtn.addEventListener('click', function (ev) { ev.stopPropagation(); bgFile.click(); });
+  bgClear.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    bgImg = null;
+    bgClear.style.display = 'none';
+  });
+  bgFile.addEventListener('change', function () {
+    if (bgFile.files && bgFile.files[0]) {
+      var f = bgFile.files[0];
+      if (!/^image\//.test(f.type)) return;
+      var url = URL.createObjectURL(f);
+      var img = new Image();
+      img.onload = function () { bgImg = img; bgClear.style.display = ''; };
+      img.src = url;
+    }
+    bgFile.value = '';
+  });
 
   document.addEventListener('pointerdown', function (ev) {
     if (document.documentElement.requestFullscreen && !document.fullscreenElement) {

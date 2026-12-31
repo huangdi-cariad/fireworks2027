@@ -598,25 +598,27 @@
   }
 
   var bgImg = null;
+  var bgSuppressUntil = 0;
   var bgBtn = document.getElementById('bgbtn');
   var bgClear = document.getElementById('bgclear');
   var bgFile = document.getElementById('bgfile');
 
   bgBtn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
   bgClear.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
-  bgBtn.addEventListener('click', function (ev) { ev.stopPropagation(); bgFile.click(); });
+  bgBtn.addEventListener('click', function (ev) { ev.stopPropagation(); bgSuppressUntil = performance.now() + 1500; bgFile.click(); });
   bgClear.addEventListener('click', function (ev) {
     ev.stopPropagation();
     bgImg = null;
     bgClear.style.display = 'none';
   });
   bgFile.addEventListener('change', function () {
+    bgSuppressUntil = performance.now() + 1500;
     if (bgFile.files && bgFile.files[0]) {
       var f = bgFile.files[0];
       if (!/^image\//.test(f.type)) return;
       var url = URL.createObjectURL(f);
       var img = new Image();
-      img.onload = function () { bgImg = img; bgClear.style.display = ''; };
+      img.onload = function () { bgImg = img; bgClear.style.display = 'inline-block'; };
       img.src = url;
     }
     bgFile.value = '';
@@ -628,6 +630,7 @@
       if (el.id === 'btns') return;
       el = el.parentElement;
     }
+    if (performance.now() < bgSuppressUntil) return;
     if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
       try { document.documentElement.requestFullscreen(); } catch (e) { }
       if (document.documentElement.webkitRequestFullscreen) {

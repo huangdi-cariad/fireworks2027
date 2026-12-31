@@ -37,6 +37,7 @@
 <div id="btns">
   <button id="bgbtn">背景图</button>
   <button id="bgclear">✕</button>
+  <button id="bgToggle">隐藏</button>
 </div>
 <input type="file" id="bgfile" accept="image/*" style="display:none">
 <script>
@@ -593,12 +594,23 @@
   }
 
   var bgImg = null;
+  var bgCollapsed = false;
   var bgBtn = document.getElementById('bgbtn');
   var bgClear = document.getElementById('bgclear');
+  var bgToggle = document.getElementById('bgToggle');
   var bgFile = document.getElementById('bgfile');
 
   bgBtn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
   bgClear.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+  bgToggle.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+  bgToggle.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    bgCollapsed = !bgCollapsed;
+    bgBtn.style.display = bgCollapsed ? 'none' : '';
+    bgClear.style.display = (!bgCollapsed && bgImg) ? '' : 'none';
+    bgToggle.textContent = bgCollapsed ? '背景' : '隐藏';
+    if (bgCollapsed) bgImg = null;
+  });
   bgBtn.addEventListener('click', function (ev) { ev.stopPropagation(); bgFile.click(); });
   bgClear.addEventListener('click', function (ev) {
     ev.stopPropagation();
@@ -611,7 +623,7 @@
       if (!/^image\//.test(f.type)) return;
       var url = URL.createObjectURL(f);
       var img = new Image();
-      img.onload = function () { bgImg = img; bgClear.style.display = ''; };
+      img.onload = function () { bgImg = img; if (!bgCollapsed) bgClear.style.display = ''; };
       img.src = url;
     }
     bgFile.value = '';
